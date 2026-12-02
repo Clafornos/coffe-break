@@ -2,91 +2,188 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Coffe Break</title>
-    <script src="https://kit.fontawesome.com/59d884eddf.js" crossorigin="anonymous"></script>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">    <style>
-        
-        *{
-            box-sizing: border-box;
-           margin: 0;
-            padding: 0;
+    <meta name="description" content="Café de especialidad con mesas para trabajar. Elige día, hora y mesa.">
+    <meta name="theme-color" content="#f5bcc6">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
         }
-        body{
-            background-color:rgb(247, 247, 247) ;
-            font-family: 'Inter', sans-serif;
-            
-        }
-        main{
-            display: flex;
-            align-content: center;
-            justify-content: center;
-            width: 100%;
-            padding: 60px 0;
-        }
-        .coffe-section{
-            color: rgb(248, 248, 248);
-            width: 90vw;
-            max-width: 1280px;
-            display: flex;
-            justify-content: center;
-            flex-direction: column;
-            align-items: center;
-            background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.55)),
-            url('https://images.unsplash.com/photo-1442512595331-e89e73853f31');     
-            background-position: center;
-            background-repeat: no-repeat;
-            background-size: cover;
-            height: 500px;   
-            border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
-            transition: 0.3s ease;
-
-        }
-        .coffe-section:hover{
-            box-shadow: 0 20px 20px rgba(0,0,0,0.2);
-        }
-
-        .coffe-section h1{
-            font-size: 4rem;
-            margin-bottom: 1rem;
-        }
-
-        .coffe-section p{
-            font-size: 1.2rem;
-            text-align: center;
-            padding-left:5% ;
-            padding-right: 5%;
-            line-height: 1.6;
-            margin-bottom: 2rem;
-            max-width: 900px;
-        }
-        button.btn-maps{
-            font-size: 1.1rem;
-            padding: 12px 16px;
-            border-radius: 30px;
-            background-color: rgb(80, 48, 23);
-            border: none;
-            color:white;
-            font-weight: 500;
-            transition: 0.3s ease;
-
-        }
-        button.btn-maps:hover{
-            transform: translateY(-3px) ;
-            background-color: rgb(58, 36, 18);
-        }
-
-    </style>
+    }
+    </script>
+    <script src="script.js" defer></script>
 </head>
 <body>
-    <header></header>
-    <main>
-        <section class="coffe-section">
-            <h1>Coffe Break</h1>
-            <p> Tu nuevo rincón favorito. Entre el aroma de granos recién molidos y un entorno diseñado para tu comodidad, te ofrecemos el escenario perfecto para esas charlas que se alargan y momentos de calma que reconfortan el alma.</p>
-            <button class="btn-maps"> 📌 Ver ubicación en google maps  </button>
-        </section>
-    </main>
+    <div class="app">
+        <main>
+            <!-- INICIO -->
+            <div class="view" id="view-inicio">
+                <section class="intro" id="intro">
+                    <div class="intro-stage" id="intro-stage">
+                        <p class="intro-words" aria-hidden="true"><span>Hoy</span><span>trabajas</span><span>aquí</span></p>
+                        <canvas id="intro-canvas" aria-hidden="true"></canvas>
+                        <div class="intro-start">
+                            <h1><span class="visually-hidden">Coffe Break: </span>Café de especialidad y mesa para trabajar</h1>
+                            <p class="intro-hint">Desliza para abrir la bolsa</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="about">
+                    <h2>Un café bueno. Una mesa tuya.</h2>
+                    <p>Granos recién molidos, un sitio cómodo y tiempo por delante. Reserva antes de venir y abre el portátil nada más llegar.</p>
+                    <a class="btn btn-rosa" href="#reservar">Reservar mesa</a>
+                    <img class="about-photo" src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=960&h=1100&q=75" width="960" height="1100" loading="lazy" alt="Café de filtro cayendo en una jarra de cristal sobre la barra">
+                </section>
+
+                <section class="section">
+                    <h2>¿Cómo trabajas hoy?</h2>
+                    <p class="lead">Elige y te enseñamos las mesas que encajan.</p>
+                    <div class="modes">
+                        <button class="mode mode-petroleo" type="button" data-people="1" data-needs="silencio">
+                            <span class="mode-seats"><i></i></span>
+                            <span><b>En silencio</b>Para una persona, lejos de la barra</span>
+                        </button>
+                        <button class="mode mode-rosa" type="button" data-people="2" data-needs="">
+                            <span class="mode-seats"><i></i><i></i></span>
+                            <span><b>A dúo</b>Dos portátiles en la misma mesa</span>
+                        </button>
+                        <button class="mode mode-espresso" type="button" data-people="4" data-needs="pantalla">
+                            <span class="mode-seats"><i></i><i></i><i></i><i></i></span>
+                            <span><b>En equipo</b>Mesa grande con pantalla</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>Horario</h2>
+                    <p class="lead" id="open-now"></p>
+                    <dl class="hours" id="hours"></dl>
+                    <a class="btn btn-linea" id="maps-link" target="_blank" rel="noopener" hidden>Cómo llegar</a>
+                </section>
+            </div>
+
+            <!-- RESERVAR -->
+            <div class="view view-page" id="view-reservar" hidden>
+                <h1 tabindex="-1">Reserva tu mesa</h1>
+
+                <form class="filters" id="filters">
+                    <fieldset>
+                        <legend class="visually-hidden">Día</legend>
+                        <div class="days" id="days"></div>
+                    </fieldset>
+
+                    <div class="trio">
+                        <div class="field">
+                            <label for="start">Llegada</label>
+                            <select id="start"></select>
+                        </div>
+                        <div class="field">
+                            <label for="duration">Duración</label>
+                            <select id="duration"></select>
+                        </div>
+                        <div class="field">
+                            <label for="people">Personas</label>
+                            <select id="people"></select>
+                        </div>
+                    </div>
+
+                    <fieldset>
+                        <legend class="visually-hidden">Necesito</legend>
+                        <div class="chips">
+                            <label class="chip"><input type="checkbox" name="need" value="enchufe"><span>Enchufe</span></label>
+                            <label class="chip"><input type="checkbox" name="need" value="silencio"><span>Silencio</span></label>
+                            <label class="chip"><input type="checkbox" name="need" value="pantalla"><span>Pantalla</span></label>
+                        </div>
+                    </fieldset>
+                </form>
+
+                <p class="availability" id="availability" role="status"></p>
+
+                <div class="plan" id="plan" role="group" aria-label="Plano del local">
+                    <span class="place place-window">Ventanal</span>
+                    <span class="place place-bar">Barra</span>
+                    <span class="place place-door">Entrada</span>
+                    <span class="place place-quiet">Zona de silencio</span>
+                </div>
+                <ul class="legend">
+                    <li><i class="key"></i>Libre</li>
+                    <li><i class="key is-mine"></i>Tu reserva</li>
+                    <li><i class="key is-unfit"></i>No encaja</li>
+                </ul>
+            </div>
+
+            <!-- MIS RESERVAS -->
+            <div class="view view-page" id="view-mis-reservas" hidden>
+                <h1 tabindex="-1">Mis reservas</h1>
+                <div class="empty" id="mine-empty">
+                    <p>Todavía no tienes ninguna mesa reservada.</p>
+                    <a class="btn" href="#reservar">Reservar mesa</a>
+                </div>
+                <ul class="tickets" id="mine-list"></ul>
+            </div>
+        </main>
+
+        <nav class="tabbar" aria-label="Principal">
+            <a href="#inicio">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.500h1.500a2.750 2.750 0 0 1 0 5.500H16M8 3v2.500M12 3v2.500"/></svg>
+                <span>Inicio</span>
+            </a>
+            <a href="#reservar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M6 9v11M18 9v11M9 9V5h6v4"/></svg>
+                <span>Reservar</span>
+            </a>
+            <a href="#mis-reservas">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4zM14 6v2.500M14 11v2M14 15.500V18"/></svg>
+                <span>Mis reservas</span>
+                <em id="mine-count" hidden></em>
+            </a>
+        </nav>
+    </div>
+
+    <dialog class="sheet" id="sheet" aria-labelledby="table-name">
+        <button class="sheet-close" type="button" id="sheet-close" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <form id="sheet-form">
+            <h2 id="table-name"></h2>
+            <p id="table-info"></p>
+            <dl class="summary">
+                <div><dt>Día</dt><dd id="sum-day"></dd></div>
+                <div><dt>Horario</dt><dd id="sum-time"></dd></div>
+                <div><dt>Personas</dt><dd id="sum-people"></dd></div>
+            </dl>
+            <div class="field">
+                <label for="name">A nombre de</label>
+                <input id="name" name="name" type="text" autocomplete="name" maxlength="60" required>
+            </div>
+            <p class="error" id="form-error" role="alert"></p>
+            <button class="btn btn-ancho" type="submit">Reservar esta mesa</button>
+        </form>
+        <div id="sheet-done" hidden>
+            <h2 id="done-title" tabindex="-1">Mesa reservada</h2>
+            <p id="done-text"></p>
+            <a class="btn btn-ancho" href="#mis-reservas">Ver mis reservas</a>
+        </div>
+    </dialog>
+
+    <dialog class="sheet" id="cancel-dialog" aria-labelledby="cancel-title">
+        <form method="dialog">
+            <h2 id="cancel-title">¿Cancelar esta reserva?</h2>
+            <p id="cancel-text"></p>
+            <div class="sheet-actions">
+                <button class="btn btn-linea" value="keep">Conservarla</button>
+                <button class="btn" value="cancel">Cancelar reserva</button>
+            </div>
+        </form>
+    </dialog>
 </body>
 </html>
