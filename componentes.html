@@ -6,14 +6,14 @@
     <title>Componentes · Coffe Break</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
     <!-- Usa los mismos estilos que la app: lo que cambies allí se ve aquí. -->
     <link rel="stylesheet" href="styles.css">
     <style>
         .app { padding: 32px var(--margen) 64px; }
         .pieza { padding-top: 48px; }
         .pieza h2 { font-size: 1.625rem; }
-        .pieza > p:not(.error) { margin: 6px 0 18px; color: var(--moca); }
+        .pieza > p:not(.error) { margin: 6px 0 18px; color: var(--color-tostado); }
         .fila { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
         .colores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .colores div { min-height: 96px; padding: 14px 16px; border-radius: var(--r-m); }
@@ -21,8 +21,8 @@
         .mesas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; font-size: 0.875rem; }
         .mesas .table { width: 100%; margin-bottom: 6px; }
         .tabbar, .sheet { position: relative; inset: auto; width: 100%; transform: none; }
-        .sheet { display: block; margin: 0; animation: none; background: var(--leche); }
-        .noche { padding: 20px; background: var(--espresso); border-radius: var(--r-m); }
+        .sheet { display: block; margin: 0; animation: none; background: var(--color-crema); }
+        .noche { padding: 20px; background: var(--color-espresso); border-radius: var(--r-m); }
     </style>
 </head>
 <body>
@@ -34,19 +34,19 @@
             <h2>Color</h2>
             <p>Salen de la bolsa. Petróleo es para lo que se toca o está elegido; rosa, para la marca; espresso, para el texto y el menú.</p>
             <div class="colores">
-                <div style="background:var(--petroleo);color:var(--leche)"><b>Petróleo</b>#12525e</div>
-                <div style="background:var(--rosa)"><b>Rosa</b>#f5bcc6</div>
-                <div style="background:var(--espresso);color:var(--rosa)"><b>Espresso</b>#2b1710</div>
-                <div style="background:var(--rosa-suave)"><b>Rosa suave</b>#fbe3e7</div>
-                <div style="background:var(--moca);color:var(--leche)"><b>Moca</b>#6e554c</div>
-                <div style="background:var(--papel);box-shadow:inset 0 0 0 2px var(--linea)"><b>Papel</b>#fdf7f8</div>
+                <div style="background:var(--color-oliva);color:var(--color-crema)"><b>Oliva</b>#4e5b3a</div>
+                <div style="background:var(--color-tostado);color:var(--color-crema)"><b>Tostado</b>#5b3a24</div>
+                <div style="background:var(--color-espresso);color:var(--color-crema)"><b>Espresso</b>#2a1d15</div>
+                <div style="background:var(--color-salvia)"><b>Salvia</b>#a9b293</div>
+                <div style="background:var(--color-crema)"><b>Crema</b>#f1ece3</div>
+                <div style="background:var(--color-papel)"><b>Papel</b>#e9e3d8</div>
             </div>
         </section>
 
         <section class="pieza">
             <h2>Letra</h2>
-            <p>Bagel Fat One para titulares, horas y números de mesa. Figtree para todo lo demás.</p>
-            <p style="font:400 3.5rem/0.95 var(--titular);color:var(--petroleo)">Hoy trabajas aquí</p>
+            <p>Cormorant Garamond para titulares, horas y números de mesa. IBM Plex Sans para todo lo demás.</p>
+            <p style="font: 600 3.5rem/0.95 var(--titular);color:var(--color-oliva)">Hoy trabajas aquí</p>
             <p>Granos recién molidos, un sitio cómodo y tiempo por delante.</p>
         </section>
 

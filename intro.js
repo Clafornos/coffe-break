@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const COLORS = { rosa: '#f5bcc6', petroleo: '#12525e', petroleoOscuro: '#0c3d47', espresso: '#2b1710', grano: '#4d2817' };
+const COLORS = { rosa: '#e9e3d8', petroleo: '#4e5b3a', petroleoOscuro: '#5b3a24', espresso: '#2a1d15', grano: '#5b3a24' };
 const BAG = { w: 2.1, h: 3.3, d: 1 };
 const BEANS = 640;
 const POUR = { from: 0.35, to: 0.86, flight: 0.09 }; // tramos de p
@@ -132,8 +132,8 @@ function createLabelTexture() {
     c.textBaseline = 'alphabetic';
     c.fillStyle = COLORS.rosa;
     const fit = (text, width) => {
-        c.font = '200px "Bagel Fat One", sans-serif';
-        c.font = `${200 * width / c.measureText(text).width}px "Bagel Fat One", sans-serif`;
+        c.font = '600 200px "Cormorant Garamond", serif';
+        c.font = `600 ${200 * width / c.measureText(text).width}px "Cormorant Garamond", serif`;
     };
     fit('Coffe', W * 0.76);
     c.fillText('Coffe', W / 2, H * 0.46);
@@ -151,7 +151,7 @@ function createLabelTexture() {
     c.beginPath(); c.moveTo(-96, 6); c.bezierCurveTo(-30, -34, 30, 34, 96, -6); c.stroke();
     c.restore();
 
-    c.font = '600 50px Figtree, sans-serif';
+    c.font = '500 50px "IBM Plex Sans", sans-serif';
     c.fillText('Café de especialidad', W / 2, H * 0.89);
 
     const texture = new THREE.CanvasTexture(canvas);
@@ -166,7 +166,7 @@ function createBag() {
 
     const outside = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map: createLabelTexture(), roughness: 0.5 }));
     outside.castShadow = true;
-    const inside = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: '#b98d8f', roughness: 0.45, metalness: 0.35, side: THREE.BackSide }));
+    const inside = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: '#a9b293', roughness: 0.45, metalness: 0.35, side: THREE.BackSide }));
 
     // Tira superior: gira sobre su esquina izquierda y cae.
     const stripGeometry = new THREE.BoxGeometry(BAG.w * 1.05, 0.3, 0.05, 1, 14, 1);
@@ -315,7 +315,7 @@ export async function start(section, stage, canvas) {
     if (still) section.classList.add('is-static');
 
     // La etiqueta se dibuja con las fuentes de la web.
-    await Promise.allSettled([document.fonts.load('80px "Bagel Fat One"'), document.fonts.load('600 40px Figtree')]);
+    await Promise.allSettled([document.fonts.load('600 80px "Cormorant Garamond"'), document.fonts.load('600 40px "IBM Plex Sans"')]);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
