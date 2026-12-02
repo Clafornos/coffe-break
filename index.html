@@ -60,22 +60,51 @@
             padding: var(--space-l) 0;
         }
         .coffe-section{
-            color: var(--color-texto-claro);
             width: 90vw;
             max-width: 1280px;
-            height: 500px;
+            min-height: 500px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            background-color: var(--color-espresso);
+        }
+
+        .coffe-texto{
+            color: var(--color-texto-claro);
             display: flex;
             flex-direction: column;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
+            padding: var(--space-l);
             background:
-                linear-gradient(rgba(42, 29, 21, 0.72), rgba(42, 29, 21, 0.55)),
+                linear-gradient(90deg, rgba(42, 29, 21, 0.9) 0%, rgba(42, 29, 21, 0.6) 100%),
                 url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1600&q=80');
             background-position: center;
-            background-repeat: no-repeat;
             background-size: cover;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
+        }
+
+        .coffe-bolsa{
+            background-color: var(--color-tostado);
+        }
+        .coffe-bolsa img{
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @media (max-width: 760px){
+            .coffe-section{
+                grid-template-columns: 1fr;
+            }
+            .coffe-texto{
+                padding: var(--space-m) var(--space-s);
+            }
+            .coffe-bolsa{
+                aspect-ratio: 4 / 5;
+            }
         }
 
         .coffe-section h1{
@@ -88,8 +117,6 @@
 
         .coffe-section p{
             font-size: var(--text-cuerpo);
-            text-align: center;
-            padding: 0 5%;
             line-height: 1.7;
             margin-bottom: var(--space-m);
             max-width: 760px;
@@ -121,9 +148,14 @@
     <header></header>
     <main>
         <section class="coffe-section">
-            <h1>Coffe Break</h1>
-            <p> Tu nuevo rincón favorito. Entre el aroma de granos recién molidos y un entorno diseñado para tu comodidad, te ofrecemos el escenario perfecto para esas charlas que se alargan y momentos de calma que reconfortan el alma.</p>
-            <button class="btn-maps"><i class="fa-solid fa-location-dot"></i> Ver ubicación en Google Maps</button>
+            <div class="coffe-texto">
+                <h1>Coffe Break</h1>
+                <p> Tu nuevo rincón favorito. Entre el aroma de granos recién molidos y un entorno diseñado para tu comodidad, te ofrecemos el escenario perfecto para esas charlas que se alargan y momentos de calma que reconfortan el alma.</p>
+                <button class="btn-maps"><i class="fa-solid fa-location-dot"></i> Ver ubicación en Google Maps</button>
+            </div>
+            <figure class="coffe-bolsa">
+                <img src="img/bolsa.jpg" alt="Bolsa de café en grano de Coffe Break">
+            </figure>
         </section>
     </main>
 </body>
