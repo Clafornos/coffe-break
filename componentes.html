@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Componentes · Coffe Break</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+    <!-- Usa los mismos estilos que la app: lo que cambies allí se ve aquí. -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .app { padding: 32px var(--margen) 64px; }
+        .pieza { padding-top: 48px; }
+        .pieza h2 { font-size: 1.625rem; }
+        .pieza > p:not(.error) { margin: 6px 0 18px; color: var(--moca); }
+        .fila { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .colores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .colores div { min-height: 96px; padding: 14px 16px; border-radius: var(--r-m); }
+        .colores b { display: block; }
+        .mesas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; font-size: 0.875rem; }
+        .mesas .table { width: 100%; margin-bottom: 6px; }
+        .tabbar, .sheet { position: relative; inset: auto; width: 100%; transform: none; }
+        .sheet { display: block; margin: 0; animation: none; background: var(--leche); }
+        .noche { padding: 20px; background: var(--espresso); border-radius: var(--r-m); }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <h1>Componentes</h1>
+        <p class="lead">Las piezas con las que está hecha la app. Todas viven en styles.css.</p>
+
+        <section class="pieza">
+            <h2>Color</h2>
+            <p>Salen del café y de la bolsa: grano tostado, papel kraft y hoja. Oliva es para lo que se toca o está elegido; kraft, para la marca; espresso, para el texto y el menú.</p>
+            <div class="colores">
+                <div style="background:var(--oliva);color:var(--leche)"><b>Oliva</b>#4e5b3a</div>
+                <div style="background:var(--kraft)"><b>Kraft</b>#d4bd98</div>
+                <div style="background:var(--espresso);color:var(--kraft)"><b>Espresso</b>#2a1d15</div>
+                <div style="background:var(--kraft-suave)"><b>Kraft suave</b>#ece3d3</div>
+                <div style="background:var(--tostado);color:var(--leche)"><b>Tostado</b>#5b3a24</div>
+                <div style="background:var(--salvia-suave)"><b>Salvia suave</b>#dfe3d2</div>
+                <div style="background:var(--moca);color:var(--leche)"><b>Moca</b>#6b5848</div>
+                <div style="background:var(--papel);box-shadow:inset 0 0 0 2px var(--linea)"><b>Papel</b>#f4efe6</div>
+            </div>
+        </section>
+
+        <section class="pieza">
+            <h2>Letra</h2>
+            <p>Cormorant Garamond para titulares, horas y números de mesa: serif de trazo fino, nada redonda. IBM Plex Sans para todo lo demás.</p>
+            <p style="font:600 3.5rem/1 var(--titular);color:var(--oliva)">Hoy trabajas aquí</p>
+            <p>Granos recién molidos, un sitio cómodo y tiempo por delante.</p>
+        </section>
+
+        <section class="pieza">
+            <h2>Botón</h2>
+            <p>Uno principal por pantalla. El kraft solo sobre fondo oscuro. Esquinas de 4 px, sin saltos al pulsar.</p>
+            <div class="fila">
+                <button class="btn" type="button">Reservar mesa</button>
+                <button class="btn btn-linea" type="button">Conservarla</button>
+                <button class="link" type="button">Cancelar</button>
+            </div>
+            <div class="noche" style="margin-top:12px"><button class="btn btn-kraft" type="button">Reservar mesa</button></div>
+        </section>
+
+        <section class="pieza">
+            <h2>Día</h2>
+            <p>Normal, elegido y cerrado.</p>
+            <div class="days">
+                <label class="day"><input type="radio" name="d" aria-label="Jueves 3"><span>jue<b>3</b>dic</span></label>
+                <label class="day"><input type="radio" name="d" aria-label="Viernes 4" checked><span>vie<b>4</b>dic</span></label>
+                <label class="day"><input type="radio" name="d" aria-label="Domingo 6, cerrado" disabled><span>dom<b>6</b>Cerrado</span></label>
+            </div>
+        </section>
+
+        <section class="pieza">
+            <h2>Selector triple</h2>
+            <p>Llegada, duración y personas en una sola pieza.</p>
+            <div class="trio">
+                <div class="field"><label for="c1">Llegada</label><select id="c1"><option>09:30</option><option>10:00</option></select></div>
+                <div class="field"><label for="c2">Duración</label><select id="c2"><option>2 horas</option><option>3 horas</option></select></div>
+                <div class="field"><label for="c3">Personas</label><select id="c3"><option>1 persona</option><option>2 personas</option></select></div>
+            </div>
+        </section>
+
+        <section class="pieza">
+            <h2>Chip y campo</h2>
+            <p>El chip activa un requisito. El campo lleva siempre su etiqueta encima.</p>
+            <div class="chips" style="margin-bottom:18px">
+                <label class="chip"><input type="checkbox" checked><span>Enchufe</span></label>
+                <label class="chip"><input type="checkbox"><span>Silencio</span></label>
+            </div>
+            <div class="field"><label for="c4">A nombre de</label><input id="c4" type="text"></div>
+            <p class="error">Escribe un nombre para la reserva.</p>
+        </section>
+
+        <section class="pieza">
+            <h2>Mesa</h2>
+            <p>Un punto por plaza.</p>
+            <div class="mesas">
+                <div><button class="table" type="button">V1<span class="seats"><i></i></span></button>Libre</div>
+                <div><button class="table is-selected" type="button">D2<span class="seats"><i></i><i></i></span></button>Elegida</div>
+                <div><button class="table is-mine" type="button" disabled>D1<span class="seats"><i></i><i></i></span></button>Tu reserva</div>
+                <div><button class="table is-unfit" type="button" disabled>G1<span class="seats"><i></i><i></i><i></i><i></i></span></button>No encaja</div>
+            </div>
+        </section>
+
+        <section class="pieza">
+            <h2>Modo de trabajo</h2>
+            <p>Una mesa vista desde arriba, con un grano por persona.</p>
+            <div class="modes">
+                <button class="mode mode-oliva" type="button"><span class="mode-seats"><i></i></span><span><b>En silencio</b>Para una persona, lejos de la barra</span></button>
+                <button class="mode mode-kraft" type="button"><span class="mode-seats"><i></i><i></i></span><span><b>A dúo</b>Dos portátiles en la misma mesa</span></button>
+                <button class="mode mode-espresso" type="button"><span class="mode-seats"><i></i><i></i><i></i><i></i></span><span><b>En equipo</b>Mesa grande con pantalla</span></button>
+            </div>
+        </section>
+
+        <section class="pieza">
+            <h2>Ticket</h2>
+            <p>Cada reserva hecha.</p>
+            <ul class="tickets" style="margin-top:0">
+                <li class="ticket">
+                    <div class="ticket-day">vie<b>4</b>dic</div>
+                    <div class="ticket-body"><strong>09:30 a 11:30</strong><p>Mesa D2, 2 personas</p><p>A nombre de Ana</p><button class="link" type="button">Cancelar</button></div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="pieza">
+            <h2>Hoja inferior</h2>
+            <p>Sube desde abajo para confirmar algo sin salir de la pantalla.</p>
+            <div class="sheet">
+                <h2>¿Cancelar esta reserva?</h2>
+                <p>Mesa D2, viernes, 4 de diciembre, de 09:30 a 11:30.</p>
+                <div class="sheet-actions">
+                    <button class="btn btn-linea" type="button">Conservarla</button>
+                    <button class="btn" type="button">Cancelar reserva</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="pieza">
+            <h2>Menú inferior</h2>
+            <p>Siempre visible. El número cuenta tus próximas reservas.</p>
+            <nav class="tabbar" aria-label="Ejemplo de menú">
+                <a href="index.html#inicio" aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.500h1.500a2.750 2.750 0 0 1 0 5.500H16M8 3v2.500M12 3v2.500"/></svg>
+                    <span>Inicio</span>
+                </a>
+                <a href="index.html#reservar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M6 9v11M18 9v11M9 9V5h6v4"/></svg>
+                    <span>Reservar</span>
+                </a>
+                <a href="index.html#mis-reservas">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4zM14 6v2.500M14 11v2M14 15.500V18"/></svg>
+                    <span>Mis reservas</span>
+                    <em>1</em>
+                </a>
+            </nav>
+        </section>
+    </main>
+</body>
+</html>
