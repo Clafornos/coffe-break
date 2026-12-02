@@ -1,5 +1,8 @@
+import { connect, online, fetchBusy, createBooking, cancelBooking, myBookings, BookingError } from './api.js';
+
 // ---------------------------------------------------------------
-// Datos del local: cambia aquí horarios, mesas y enlace de Maps.
+// Datos del local: cambia aquí horarios y enlace de Maps.
+// Las mesas y el horario del servidor están en supabase/schema.sql.
 // ---------------------------------------------------------------
 const LOCAL = {
     mapsUrl: '', // Pega aquí el enlace de Google Maps y aparecerá el botón.
@@ -36,30 +39,6 @@ const TABLES = [
 ];
 
 // ---------------------------------------------------------------
-// Almacén. Ahora guarda solo en este navegador; para compartir las
-// reservas entre clientes hay que conectar aquí un servidor.
-// ---------------------------------------------------------------
-const STORE_KEY = 'coffe-break:reservas';
-
-function loadBookings() {
-    try {
-        const data = JSON.parse(localStorage.getItem(STORE_KEY));
-        return Array.isArray(data) ? data : [];
-    } catch {
-        return [];
-    }
-}
-
-function saveBookings(bookings) {
-    try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(bookings));
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-// ---------------------------------------------------------------
 // Fechas, horas y disponibilidad
 // ---------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
@@ -91,20 +70,22 @@ function slotsFor(day, duration) {
     return slots;
 }
 
-// Dos reservas chocan si son de la misma mesa y sus horarios se pisan.
-function findClash(bookings, tableId, { day, start, end }) {
-    return bookings.find((b) => b.table === tableId && b.day === day && b.start < end && b.end > start);
-}
-
 function fits(table, { people, needs }) {
     return people >= table.min && people <= table.max && needs.every((n) => table.has.includes(n));
 }
+
+const pisa = (a, b) => a.start < b.end && a.end > b.start;
 
 // ---------------------------------------------------------------
 // Interfaz
 // ---------------------------------------------------------------
 let selected = null;
 let pendingCancel = null;
+
+// Ocupación del día que se está mirando. Se pide al servidor y se guarda aquí.
+let busy = [];
+let busyDay = null;
+let busyRequest = 0;
 
 function currentSearch() {
     const start = $('start').value === '' ? null : Number($('start').value);
@@ -203,28 +184,57 @@ function updateStartOptions() {
     $('start').disabled = !slots.length;
 }
 
+// Pide la ocupación del día y vuelve a pintar el plano.
+async function refreshBusy(force = false) {
+    const day = currentSearch().day;
+    if (!day) return renderPlan();
+    if (!force && day === busyDay) return renderPlan();
+
+    const request = ++busyRequest;
+    busy = [];
+    busyDay = null;
+    renderPlan();
+    try {
+        const list = await fetchBusy(day);
+        if (request !== busyRequest) return; // ya se ha cambiado de día
+        busy = list;
+        busyDay = day;
+    } catch (error) {
+        console.warn('No se han podido cargar las mesas:', error);
+        $('availability').textContent = 'No podemos cargar las mesas ahora. Revisa tu conexión e inténtalo de nuevo.';
+        return;
+    }
+    renderPlan();
+}
+
 function renderPlan() {
     const search = currentSearch();
-    const bookings = loadBookings();
+    const loaded = search.day && busyDay === search.day;
+    const mine = loaded && search.start !== null ? myBookings().filter((b) => b.day === search.day) : [];
     let free = 0;
 
     TABLES.forEach((table) => {
         const button = document.querySelector(`.table[data-id="${table.id}"]`);
-        const mine = search.start !== null && Boolean(findClash(bookings, table.id, search));
+        const isMine = search.start !== null && mine.some((b) => b.table === table.id && pisa(b, search));
+        const isBusy = !isMine && search.start !== null && busy.some((b) => b.table === table.id && pisa(b, search));
         const unfit = search.start === null || !fits(table, search);
-        const available = !mine && !unfit;
+        const available = loaded && !isMine && !isBusy && !unfit;
         if (available) free++;
+        if (!available && selected === table.id) selected = null;
 
         button.disabled = !available;
-        button.classList.toggle('is-mine', mine);
-        button.classList.toggle('is-unfit', !mine && unfit);
+        button.classList.toggle('is-mine', isMine);
+        button.classList.toggle('is-busy', isBusy);
+        button.classList.toggle('is-unfit', !isMine && !isBusy && unfit);
         button.classList.toggle('is-selected', available && selected === table.id);
-        const state = mine ? 'tu reserva' : unfit ? 'no encaja con lo que buscas' : 'libre';
+        const state = isMine ? 'tu reserva' : isBusy ? 'ocupada' : unfit ? 'no encaja con lo que buscas' : 'libre';
         button.setAttribute('aria-label',
             `${tableName(table.id)}, ${table.zone}, ${plural(table.max, 'plaza', 'plazas')}, ${state}`);
     });
 
-    if (search.start === null) {
+    if (!loaded) {
+        $('availability').textContent = 'Cargando mesas…';
+    } else if (search.start === null) {
         $('availability').textContent = 'No quedan horas para esa duración. Prueba con menos tiempo u otro día.';
     } else if (!free) {
         $('availability').textContent = 'Ninguna mesa libre encaja. Prueba otra hora o quita algún requisito.';
@@ -236,7 +246,7 @@ function renderPlan() {
 
 function renderMine() {
     const now = nowParts();
-    const upcoming = loadBookings()
+    const upcoming = myBookings()
         .filter((b) => b.day > now.day || (b.day === now.day && b.end > now.minutes))
         .sort((a, b) => a.day.localeCompare(b.day) || a.start - b.start);
 
@@ -266,7 +276,7 @@ function renderMine() {
 
 function refresh() {
     updateStartOptions();
-    renderPlan();
+    return refreshBusy();
 }
 
 function selectTable(id) {
@@ -293,8 +303,9 @@ function closeSheet() {
     renderPlan();
 }
 
-function submitBooking(event) {
+async function submitBooking(event) {
     event.preventDefault();
+    if (!selected) return; // sin mesa elegida no hay nada que reservar
     const name = $('name').value.trim();
     if (!name) {
         $('form-error').textContent = 'Escribe un nombre para la reserva.';
@@ -302,49 +313,59 @@ function submitBooking(event) {
         return;
     }
 
-    // Se vuelve a comprobar todo: la página puede llevar un rato abierta.
+    // Se vuelve a comprobar en el servidor: la página puede llevar un rato abierta.
     const search = currentSearch();
-    const bookings = loadBookings();
     if (!slotsFor(search.day, search.end - search.start).includes(search.start)) {
         $('form-error').textContent = 'Esa hora ya ha pasado. Elige otra.';
         return;
     }
-    if (findClash(bookings, selected, search)) {
-        $('form-error').textContent = 'Esa mesa se acaba de ocupar. Elige otra.';
-        return;
-    }
 
-    const { day, start, end, people } = search;
-    const booking = { id: `${Date.now()}-${selected}`, table: selected, day, start, end, people, name };
-    if (!saveBookings([...bookings, booking])) {
-        $('form-error').textContent = 'No se ha podido guardar. Revisa que el navegador permita guardar datos.';
-        return;
+    const button = $('sheet-form').querySelector('button[type="submit"]');
+    button.disabled = true;
+    $('form-error').textContent = '';
+    try {
+        const { day, start, end, people, needs } = search;
+        const saved = await createBooking({ table: selected, day, start, end, people, name, needs });
+        selected = null;
+        $('done-text').textContent = `${tableName(saved.table)}, ${whenText(saved)}. A nombre de ${name}.`;
+        $('sheet-form').hidden = true;
+        $('sheet-done').hidden = false;
+        $('sheet').setAttribute('aria-labelledby', 'done-title');
+        $('done-title').focus();
+        renderMine();
+        await refreshBusy(true);
+    } catch (error) {
+        $('form-error').textContent = error instanceof BookingError
+            ? error.message
+            : 'No se ha podido guardar. Revisa tu conexión e inténtalo de nuevo.';
+        if (error instanceof BookingError && error.code === 'mesa_ocupada') await refreshBusy(true);
+    } finally {
+        button.disabled = false;
     }
-
-    selected = null;
-    renderPlan();
-    renderMine();
-    $('done-text').textContent = `${tableName(booking.table)}, ${whenText(booking)}. A nombre de ${name}.`;
-    $('sheet-form').hidden = true;
-    $('sheet-done').hidden = false;
-    $('sheet').setAttribute('aria-labelledby', 'done-title');
-    $('done-title').focus();
 }
 
 function askCancel(booking) {
-    pendingCancel = booking.id;
+    pendingCancel = booking;
     $('cancel-text').textContent = `${tableName(booking.table)}, ${whenText(booking)}.`;
     $('cancel-dialog').showModal();
 }
 
-function finishCancel(event) {
+async function finishCancel(event) {
     event.preventDefault();
     $('cancel-dialog').close();
-    if (event.submitter?.value !== 'cancel') return;
+    if (event.submitter?.value !== 'cancel' || !pendingCancel) return;
 
-    if (!saveBookings(loadBookings().filter((b) => b.id !== pendingCancel))) return;
-    refresh();
+    try {
+        await cancelBooking(pendingCancel);
+    } catch (error) {
+        console.warn('No se ha podido cancelar:', error);
+        alert('No se ha podido cancelar la reserva. Revisa tu conexión e inténtalo de nuevo.');
+        return;
+    } finally {
+        pendingCancel = null;
+    }
     renderMine();
+    await refreshBusy(true);
     document.querySelector('#view-mis-reservas h1').focus();
 }
 
@@ -390,38 +411,48 @@ function startFromMode(button) {
     location.hash = 'reservar';
 }
 
-if (LOCAL.mapsUrl) {
-    $('maps-link').href = LOCAL.mapsUrl;
-    $('maps-link').hidden = false;
+// ---------------------------------------------------------------
+// Arranque
+// ---------------------------------------------------------------
+async function init() {
+    await connect();
+    document.body.dataset.reservas = online ? 'servidor' : 'demo';
+
+    if (LOCAL.mapsUrl) {
+        $('maps-link').href = LOCAL.mapsUrl;
+        $('maps-link').hidden = false;
+    }
+
+    buildDays();
+    buildSelects();
+    buildPlan();
+    buildHours();
+    renderMine();
+    showView();
+    refresh();
+
+    $('filters').addEventListener('change', refresh);
+    $('filters').addEventListener('submit', (e) => e.preventDefault());
+    $('sheet-form').addEventListener('submit', submitBooking);
+    $('sheet-close').addEventListener('click', closeSheet);
+    $('sheet').addEventListener('close', () => { if (!$('sheet').open) closeSheet(); });
+    $('sheet').addEventListener('click', (e) => {
+        const top = $('sheet').getBoundingClientRect().top;
+        if (e.target === $('sheet') && e.clientY > 0 && e.clientY < top) closeSheet();
+    });
+    $('cancel-dialog').addEventListener('submit', finishCancel);
+    document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => startFromMode(b)));
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', leaveHome));
+    window.addEventListener('hashchange', showView);
+    window.addEventListener('storage', () => { renderMine(); refreshBusy(true); });
+
+    // La bolsa 3D se carga aparte: si falla, la app funciona igual.
+    import('./intro.js')
+        .then((intro) => intro.start($('intro'), $('intro-stage'), $('intro-canvas')))
+        .catch((error) => {
+            console.warn('Portada sin 3D:', error);
+            $('intro').classList.add('is-static', 'no-3d');
+        });
 }
 
-buildDays();
-buildSelects();
-buildPlan();
-buildHours();
-refresh();
-renderMine();
-showView();
-
-$('filters').addEventListener('change', refresh);
-$('filters').addEventListener('submit', (e) => e.preventDefault());
-$('sheet-form').addEventListener('submit', submitBooking);
-$('sheet-close').addEventListener('click', closeSheet);
-$('sheet').addEventListener('close', () => { if (!$('sheet').open) closeSheet(); });
-$('sheet').addEventListener('click', (e) => {
-    const top = $('sheet').getBoundingClientRect().top;
-    if (e.target === $('sheet') && e.clientY > 0 && e.clientY < top) closeSheet();
-});
-$('cancel-dialog').addEventListener('submit', finishCancel);
-document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => startFromMode(b)));
-document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', leaveHome));
-window.addEventListener('hashchange', showView);
-window.addEventListener('storage', () => { refresh(); renderMine(); });
-
-// La bolsa 3D se carga aparte: si falla, la app funciona igual.
-import('./intro.js')
-    .then((intro) => intro.start($('intro'), $('intro-stage'), $('intro-canvas')))
-    .catch((error) => {
-        console.warn('Portada sin 3D:', error);
-        $('intro').classList.add('is-static', 'no-3d');
-    });
+init();

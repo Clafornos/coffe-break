@@ -15,11 +15,12 @@
     {
         "imports": {
             "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+            "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
         }
     }
     </script>
-    <script src="script.js" defer></script>
+    <script type="module" src="script.js"></script>
 </head>
 <body>
     <div class="app">
@@ -117,6 +118,7 @@
                 <ul class="legend">
                     <li><i class="key"></i>Libre</li>
                     <li><i class="key is-mine"></i>Tu reserva</li>
+                    <li><i class="key is-busy"></i>Ocupada</li>
                     <li><i class="key is-unfit"></i>No encaja</li>
                 </ul>
             </div>

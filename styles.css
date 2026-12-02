@@ -237,6 +237,21 @@ fieldset { min-width: 0; border: 0; }
 .table.is-selected { color: var(--leche); background: var(--petroleo); border-color: var(--petroleo); }
 .is-mine.is-mine { color: var(--rosa); background: var(--espresso); }
 .is-unfit.is-unfit { color: var(--moca); background: transparent; border: 2px dashed #cdb4b3; }
+.is-busy.is-busy {
+    color: var(--moca);
+    background: repeating-linear-gradient(135deg, var(--linea) 0 6px, var(--leche) 6px 12px);
+    border: 2px solid var(--moca);
+}
+.key.is-busy { background: repeating-linear-gradient(135deg, var(--linea) 0 3px, var(--leche) 3px 6px); border-color: var(--moca); }
+
+/* Pantalla del bar */
+.staff { display: grid; gap: 14px; margin-top: 20px; }
+.staff-list { list-style: none; display: grid; gap: 10px; margin-top: 18px; }
+.staff-list li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 14px 16px; background: var(--leche); border-radius: var(--r-m); }
+.staff-list strong { font: 400 1.25rem/1.1 var(--titular); }
+.staff-list span { color: var(--moca); overflow-wrap: anywhere; }
+.staff-msg { margin-top: 12px; font-weight: 600; }
+.staff-msg.is-error { color: var(--error); }
 
 /* Modo de trabajo */
 .modes { display: grid; gap: 12px; margin-top: 24px; }
